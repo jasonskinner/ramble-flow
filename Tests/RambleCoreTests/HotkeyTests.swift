@@ -43,7 +43,7 @@ final class HotkeyStateMachineTests: XCTestCase {
 }
 
 final class HotkeyEventClassifierTests: XCTestCase {
-    private let classifier = HotkeyEventClassifier(hotkey: .rightOption)
+    private let classifier = HotkeyEventClassifier(hotkeys: [.rightOption, .rightCommand])
 
     private func flags(_ keyCode: ModifierKey, _ held: ModifierKey...) -> HotkeyStateMachine.Input? {
         // 0x80000 is the side-independent Option bit, present whenever either Option is held.
@@ -59,13 +59,36 @@ final class HotkeyEventClassifierTests: XCTestCase {
         XCTAssertEqual(flags(.rightOption, .leftOption), .up)
     }
 
-    func testPressIsIgnoredWhenAnotherModifierIsHeld() {
-        XCTAssertNil(flags(.rightOption, .rightOption, .leftCommand))
+    func testPressWhileAnotherModifierIsHeldIsAChord() {
+        XCTAssertEqual(flags(.rightOption, .rightOption, .leftCommand), .otherKey)
     }
 
     func testOtherModifierPressIsAChordButItsReleaseIsNot() {
         XCTAssertEqual(flags(.leftShift, .rightOption, .leftShift), .otherKey)
         XCTAssertNil(flags(.leftShift, .rightOption))
+    }
+
+    func testEitherHotkeyWorks() {
+        XCTAssertEqual(flags(.rightCommand, .rightCommand), .down)
+        XCTAssertEqual(flags(.rightCommand), .up)
+    }
+
+    func testPressingBothHotkeysIsAChord() {
+        var machine = HotkeyStateMachine()
+        let events: [(HotkeyStateMachine.Input?, HotkeyStateMachine.Action?)] = [
+            (flags(.rightOption, .rightOption), .start),
+            (flags(.rightCommand, .rightOption, .rightCommand), .cancel),
+            (flags(.rightOption, .rightCommand), nil),
+            (flags(.rightCommand), nil),
+            (flags(.rightCommand, .rightCommand), .start),
+        ]
+        for (time, (input, expected)) in events.enumerated() {
+            XCTAssertEqual(input.flatMap { machine.handle($0, at: Double(time)) }, expected, "event \(time)")
+        }
+    }
+
+    func testNonHotkeyModifierAloneNeverStarts() {
+        XCTAssertEqual(flags(.leftCommand, .leftCommand), .otherKey)
     }
 
     func testOrdinaryKey() {

@@ -43,15 +43,16 @@ Security > Accessibility, or reset and grant again:
 
 ## Using it
 
-Hold **Right Option**, speak, release. Presses under 250 ms are ignored, and pressing any other key
-while holding cancels, so Option shortcuts still work.
+Hold **Right Option** or **Right Command**, speak, release. Presses under 250 ms are ignored, and
+pressing any other key while holding cancels, so shortcuts with those keys still work.
 
-If Karabiner remaps your keyboard, the hotkey is whichever physical key *sends* Right Option.
+Both keys work by default so that Mac keyboards (right Option) and a Razer whose right Alt is
+remapped by Karabiner (right Command) behave alike. What matters is the key macOS receives.
 
 Until the settings window exists:
 
     # Key codes: 54 right Cmd, 58 left Option, 61 right Option, 62 right Control
-    defaults write com.jasonskinner.ramble-flow hotkey -int 54
+    defaults write com.jasonskinner.ramble-flow hotkeys -array -int 61 -int 54
     # base.en, small.en or large-v3-turbo (the first load can take a minute or more)
     defaults write com.jasonskinner.ramble-flow whisperModel small.en
 

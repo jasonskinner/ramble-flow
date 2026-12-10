@@ -6,9 +6,16 @@ public struct SettingsStore {
 
     public init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
-    public var hotkey: ModifierKey {
-        get { (defaults.object(forKey: "hotkey") as? Int).flatMap(ModifierKey.init) ?? .rightOption }
-        nonmutating set { defaults.set(newValue.rawValue, forKey: "hotkey") }
+    /// Any of these starts a dictation. Both by default: right Option on a Mac keyboard, and the
+    /// right Alt key of a PC keyboard that Karabiner remaps to right Command.
+    public static let defaultHotkeys: Set<ModifierKey> = [.rightOption, .rightCommand]
+
+    public var hotkeys: Set<ModifierKey> {
+        get {
+            let saved = (defaults.array(forKey: "hotkeys") as? [Int] ?? []).compactMap(ModifierKey.init)
+            return saved.isEmpty ? Self.defaultHotkeys : Set(saved)
+        }
+        nonmutating set { defaults.set(newValue.map(\.rawValue).sorted(), forKey: "hotkeys") }
     }
 
     public var whisperModel: WhisperModel {

@@ -41,12 +41,14 @@ final class SettingsStoreTests: XCTestCase {
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
         let settings = SettingsStore(defaults: defaults)
-        XCTAssertEqual(settings.hotkey, .rightOption)
+        XCTAssertEqual(settings.hotkeys, [.rightOption, .rightCommand])
         XCTAssertEqual(settings.whisperModel, .baseEn)
-        settings.hotkey = .rightCommand
+        settings.hotkeys = [.leftControl]
         settings.whisperModel = .largeV3Turbo
-        XCTAssertEqual(settings.hotkey, .rightCommand)
+        XCTAssertEqual(settings.hotkeys, [.leftControl])
         XCTAssertEqual(settings.whisperModel, .largeV3Turbo)
+        settings.hotkeys = []
+        XCTAssertEqual(settings.hotkeys, SettingsStore.defaultHotkeys, "dictation must always have a key")
         defaults.set("nonsense", forKey: "whisperModel")
         XCTAssertEqual(settings.whisperModel, .baseEn)
     }

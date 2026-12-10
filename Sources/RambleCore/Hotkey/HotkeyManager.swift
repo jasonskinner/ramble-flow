@@ -16,7 +16,7 @@ public final class HotkeyManager {
     private var machine = HotkeyStateMachine() // main queue only
     private var tap: CFMachPort?
 
-    public init(hotkey: ModifierKey) { classifier = HotkeyEventClassifier(hotkey: hotkey) }
+    public init(hotkeys: Set<ModifierKey>) { classifier = HotkeyEventClassifier(hotkeys: hotkeys) }
 
     /// Returns false if macOS refused the tap (Accessibility not granted).
     /// The manager must live for the rest of the process once this succeeds.

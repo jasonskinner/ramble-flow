@@ -6,7 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let state = AppState()
 
     private let settings = SettingsStore()
-    private lazy var hotkeys = HotkeyManager(hotkey: settings.hotkey)
+    private lazy var hotkeys = HotkeyManager(hotkeys: settings.hotkeys)
     private lazy var controller = DictationController(
         state: state,
         recorder: AudioRecorder(),
