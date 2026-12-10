@@ -1,0 +1,4 @@
+// Committed build settings. Your team ID lives in Local.xcconfig (gitignored): run `make team`.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development
+#include? "Local.xcconfig"
